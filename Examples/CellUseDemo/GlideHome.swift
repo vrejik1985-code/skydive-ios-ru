@@ -41,43 +41,43 @@ struct GlideHome: View {
     private let ink = Color(red:0.09,green:0.16,blue:0.26)
     private let blue = Color(red:0.14,green:0.35,blue:0.88)
     private var title: String {
-        if reconnect != nil { return "Getting ready…" }
+        if reconnect != nil { return "Подготовка…" }
         if live.connected {
             if let issue = live.issue { return issue.title }
-            if live.paused { return "Paused" }
-            if live.quietInput { return "No sound detected" }
+            if live.paused { return "На паузе" }
+            if live.quietInput { return "Звук не обнаружен" }
             if let note = live.note {
                 switch note.kind {
-                case .reply: return "Reply"
-                case .done: return "Done"
-                case .help: return "Needs help"
-                case .progress: return "Working"
+                case .reply: return "Ответ"
+                case .done: return "Готово"
+                case .help: return "Нужна помощь"
+                case .progress: return "Выполняю"
                 }
             }
-            return live.audioReady ? "Listening" : "Connecting…"
+            return live.audioReady ? "Слушаю" : "Подключение…"
         }
-        if live.active { return "Connecting…" }
-        if account.busy { return account.code.isEmpty ? "Connecting…" : "Approve on OpenAI" }
-        if !account.signedIn { return "Talk to your iPhone" }
-        return canStart ? "Ready to dive?" : "Connect this iPhone"
+        if live.active { return "Подключение…" }
+        if account.busy { return account.code.isEmpty ? "Подключение…" : "Подтвердите вход в OpenAI" }
+        if !account.signedIn { return "Поговорите со своим iPhone" }
+        return canStart ? "Готовы начать?" : "Подключите этот iPhone"
     }
     private var subtitle: String {
-        if reconnect != nil { return "Keep your iPhone upright while Skydive connects." }
+        if reconnect != nil { return "Держите iPhone вертикально, пока Skydive подключается." }
         if let issue = live.issue { return issue.hint }
         if live.active { return live.quietInput || live.paused ? live.message : live.note?.text ?? live.message }
         if account.busy {
-            if account.code.isEmpty { return "Finish signing in with OpenAI." }
-            return copied ? "Paste the code on OpenAI’s page and approve. Tap Done to return." : "Copy the code and open OpenAI in one tap."
+            if account.code.isEmpty { return "Завершите вход в OpenAI." }
+            return copied ? "Вставьте код на странице OpenAI и подтвердите вход. Нажмите «Готово», чтобы вернуться." : "Скопируйте код и откройте OpenAI одним нажатием."
         }
-        if !account.signedIn { return "Use your voice to navigate apps." }
-        return canStart ? "Starting a session shares your screen and microphone with OpenAI." : "Set up screen sharing and touch control."
+        if !account.signedIn { return "Управляйте приложениями голосом." }
+        return canStart ? "При запуске сеанса экран и микрофон передаются OpenAI." : "Настройте показ экрана и управление касаниями."
     }
     private var actionTitle: String {
-        if reconnect != nil { return "Cancel" }
-        if live.active { return "Stop session" }
-        if account.busy { return "Cancel sign-in" }
-        if !account.signedIn { return "Connect ChatGPT" }
-        return canStart ? "Start session" : "Set up phone control"
+        if reconnect != nil { return "Отмена" }
+        if live.active { return "Завершить сеанс" }
+        if account.busy { return "Отменить вход" }
+        if !account.signedIn { return "Подключить ChatGPT" }
+        return canStart ? "Начать сеанс" : "Настроить управление"
     }
 
     private func handleShortcut() {
@@ -86,7 +86,7 @@ struct GlideHome: View {
               !share, !inbox.presented, page == nil else { return }
         if settings {
             settings = false
-            problem = "Settings closed. Tap Start session when you’re ready."
+            problem = "Настройки закрыты. Когда будете готовы, нажмите «Начать сеанс»."
             return
         }
         account.restoreIfNeeded()
@@ -121,17 +121,17 @@ struct GlideHome: View {
                 guard !Task.isCancelled else { return }
                 switch error as? GlideReconnectError {
                 case .pairing, .choose: setup = true
-                case .tunnel: problem = "Skydive couldn’t start its local VPN. Check for another active VPN and try again."
-                case .network: problem = "Check Wi-Fi and Skydive’s Local Network permission, then try again."
-                case .portrait: problem = "Hold your iPhone upright and tap Start again."
-                case .busy: problem = "Phone control is busy. Try again in a moment."
+                case .tunnel: problem = "Skydive не удалось запустить локальный VPN. Проверьте другие активные VPN и повторите попытку."
+                case .network: problem = "Проверьте Wi-Fi и разрешение Skydive на доступ к локальной сети."
+                case .portrait: problem = "Держите iPhone вертикально и снова нажмите «Начать»."
+                case .busy: problem = "Управление телефоном занято. Повторите попытку чуть позже."
                 default:
                     switch model.lastFailure {
                     case .needsPairing, .corruptPairingRecord, .peerAuthenticationFailed:
-                        problem = "Skydive couldn’t verify your pairing. Open Settings, then Phone control to pair again."
-                    case .developerModeDisabled: problem = "Turn on Developer Mode in Settings under Privacy & Security."
-                    case .deviceLocked: problem = "Unlock this iPhone and try again."
-                    default: problem = "Skydive couldn’t reach this iPhone. Check Wi-Fi and tap Start to retry."
+                        problem = "Не удалось проверить сопряжение. Откройте «Настройки» → «Управление телефоном» и выполните сопряжение снова."
+                    case .developerModeDisabled: problem = "Включите режим разработчика в разделе «Конфиденциальность и безопасность» настроек iPhone."
+                    case .deviceLocked: problem = "Разблокируйте iPhone и повторите попытку."
+                    default: problem = "Skydive не удалось подключиться к iPhone. Проверьте Wi-Fi и повторите запуск."
                     }
                 }
             }
@@ -148,13 +148,13 @@ struct GlideHome: View {
                         if account.signedIn {
                             Button { inbox.open() } label: {
                                 Image(systemName:"bubble.left.and.text.bubble.right").font(.title3).padding(12)
-                            }.accessibilityLabel("Replies").padding(.top,14).disabled(reconnect != nil)
+                            }.accessibilityLabel("Ответы").padding(.top,14).disabled(reconnect != nil)
                         }
                     }
                     .overlay(alignment:.topTrailing) {
                         Button { settings = true } label: {
                             Image(systemName:"gearshape").font(.title3).padding(12)
-                        }.accessibilityLabel("Settings")
+                        }.accessibilityLabel("Настройки")
                         .padding(.top,14).disabled(live.active || account.busy || reconnect != nil)
                     }
                 Spacer(minLength:compact ? 12 : 30)
@@ -175,7 +175,7 @@ struct GlideHome: View {
                     .font(.body).lineSpacing(3).foregroundStyle(ink.opacity(0.73))
                     .frame(maxWidth:320).fixedSize(horizontal:false,vertical:true).padding(.top,12)
                 if live.note != nil && !live.quietInput {
-                    Button("Read full message") {
+                    Button("Читать полностью") {
                         if let saved = inbox.items.first, saved.note == live.note { inbox.open(saved.id) }
                         else { showReply = true }
                     }
@@ -189,7 +189,7 @@ struct GlideHome: View {
                         copied = true
                         page = ApprovalPage(url:URL(string:"https://auth.openai.com/codex/device")!)
                     } label: {
-                        Label("Copy code & open OpenAI",systemImage:"doc.on.doc")
+                        Label("Скопировать код и открыть OpenAI",systemImage:"doc.on.doc")
                     }.buttonStyle(.borderedProminent)
                 } else if account.busy {
                     ProgressView().padding(.top,16)
@@ -198,7 +198,7 @@ struct GlideHome: View {
                     Button {
                         if live.paused { live.resumeFromButton(model) } else { live.pause() }
                     } label: {
-                        Label(live.needsUnmute ? "Unmute and resume" : live.paused ? "Resume" : "Pause",systemImage:live.paused ? "play.fill" : "pause.fill")
+                        Label(live.needsUnmute ? "Включить микрофон и продолжить" : live.paused ? "Продолжить" : "Пауза",systemImage:live.paused ? "play.fill" : "pause.fill")
                             .font(.subheadline.weight(.semibold)).padding(.horizontal,20).frame(minHeight:46)
                             .background(.white.opacity(0.85),in:Capsule())
                     }.buttonStyle(.plain).padding(.top,22)
@@ -238,14 +238,14 @@ struct GlideHome: View {
                 }.buttonStyle(.plain).frame(maxWidth:380)
                     .animation(reduceMotion ? nil : .easeInOut(duration:0.24),value:live.active)
                 if !account.busy && !account.signedIn {
-                    Button("Sign in with a code instead") { usingCode = true; authorize = true }
+                    Button("Войти с помощью кода") { usingCode = true; authorize = true }
                         .font(.subheadline).padding(.top,16)
                 }
                 if live.streaming {
-                    Label("Sharing screen and microphone with OpenAI",systemImage:"dot.radiowaves.left.and.right")
+                    Label("Экран и микрофон передаются OpenAI",systemImage:"dot.radiowaves.left.and.right")
                         .font(.footnote).foregroundStyle(ink.opacity(0.75)).padding(.top,18)
                 } else if !live.active && account.signedIn && canStart && reconnect == nil {
-                    Text("Pause or stop anytime").font(.footnote).foregroundStyle(ink.opacity(0.67))
+                    Text("Можно приостановить или завершить в любой момент").font(.footnote).foregroundStyle(ink.opacity(0.67))
                         .padding(.top,18)
                 }
                 Color.clear.frame(height:compact ? 12 : 30).accessibilityHidden(true)
@@ -273,9 +273,9 @@ struct GlideHome: View {
                     Text(verbatim:live.note?.text ?? "").privacySensitive()
                         .frame(maxWidth:.infinity,alignment:.leading).padding()
                 }.navigationTitle("Skydive").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { Button("Done") { showReply = false } }
+                    .toolbar { Button("Готово") { showReply = false } }
                     .safeAreaInset(edge:.bottom) {
-                        Button("Stop session",role:.destructive) { live.stop() }.padding()
+                        Button("Завершить сеанс",role:.destructive) { live.stop() }.padding()
                     }
             }.presentationDetents([.medium,.large])
         }
@@ -299,8 +299,8 @@ struct GlideHome: View {
         }) { browser in
             ApprovalBrowser(url:browser.url).ignoresSafeArea()
         }
-        .alert("Connect ChatGPT?",isPresented:$authorize) {
-            Button("Continue") {
+        .alert("Подключить ChatGPT?",isPresented:$authorize) {
+            Button("Продолжить") {
                 problem = ""
                 login = Task {
                     copied = false
@@ -311,15 +311,15 @@ struct GlideHome: View {
                     catch { if !Task.isCancelled { problem = error.localizedDescription } }
                 }
             }
-            Button("Cancel",role:.cancel) {}
+            Button("Отмена",role:.cancel) {}
         } message: {
-            Text("Sign in on OpenAI’s page. You may see Codex access. This client is unofficial and saves your sign-in in this iPhone’s Keychain until you sign out. Your screen and microphone stay off during sign-in.")
+            Text("Войдите на странице OpenAI. Может появиться запрос доступа к Codex. Это неофициальный клиент; данные входа сохраняются в связке ключей iPhone до выхода из аккаунта. Экран и микрофон во время входа не передаются.")
         }
-        .alert("Share screen and microphone?",isPresented:$share) {
-            Button("Start listening") { shareConsent = true; startSession() }
-            Button("Cancel",role:.cancel) {}
+        .alert("Показать экран и включить микрофон?",isPresented:$share) {
+            Button("Начать") { shareConsent = true; startSession() }
+            Button("Отмена",role:.cancel) {}
         } message: {
-            Text("When you tap Start or run the Start Skydive shortcut, your screen and microphone, including visible notifications, will stream to OpenAI. Sharing continues when you return here until you tap Pause or Stop.")
+            Text("При запуске сеанса или команды Start Skydive экран и микрофон, включая видимые уведомления, передаются OpenAI. Передача продолжается после возвращения сюда, пока вы не нажмёте «Пауза» или «Завершить сеанс».")
         }
         .onChange(of:SkydiveLaunch.shared.pending,initial:true) { _,_ in handleShortcut() }
         .onChange(of:phase) { _, phase in
@@ -345,13 +345,13 @@ private struct SkydiveSettings: View {
 
     private func runPhoneCheck() async {
         defer { checkingPhone = false }
-        screenCheck = "Checking screen capture…"
+        screenCheck = "Проверка захвата экрана…"
         do {
             try await model.restorePhone()
             try Task.checkCancellation()
-            screenCheck = "Screen capture is working."
+            screenCheck = "Захват экрана работает."
         } catch {
-            screenCheck = "Couldn’t connect. Check Phone control and try again."
+            screenCheck = "Не удалось подключиться. Проверьте управление телефоном и повторите попытку."
         }
         if !model.closing && (model.hasSession || model.connecting) { await model.stop() }
     }
@@ -367,45 +367,45 @@ private struct SkydiveSettings: View {
             Form {
                 Section {
                     Button { destination = .phone } label: {
-                        Label("Phone control",systemImage:"iphone")
+                        Label("Управление телефоном",systemImage:"iphone")
                     }
                     NavigationLink {
                         Form {
-                            Section("Set up the Action Button") {
-                                Text("1. Open iPhone Settings and choose Action Button.")
-                                Text("2. Swipe to Shortcut, then tap Choose a Shortcut.")
-                                Text("3. Search for Start Skydive and select it.")
+                            Section("Настройка кнопки действий") {
+                                Text("1. Откройте настройки iPhone и выберите «Кнопка действия».")
+                                Text("2. Выберите «Команда», затем нажмите «Выбрать команду».")
+                                Text("3. Найдите команду Start Skydive и выберите её.")
                             }
                             Section {
-                                Text("Press and hold the Action Button to open Skydive. Unlock your iPhone if asked.")
-                                Text("Once set up, this starts sharing your screen and microphone with OpenAI. Your sharing confirmation setting still applies.")
+                                Text("Нажмите и удерживайте кнопку действия, чтобы открыть Skydive. При необходимости разблокируйте iPhone.")
+                                Text("После настройки это запустит передачу экрана и микрофона в OpenAI. Настройка подтверждения передачи сохраняется.")
                             }
-                        }.navigationTitle("Action Button")
+                        }.navigationTitle("Кнопка действия")
                     } label: {
-                        Label("Action Button",systemImage:"button.vertical.left.press")
+                        Label("Кнопка действия",systemImage:"button.vertical.left.press")
                     }
                     NavigationLink { MicrophoneCheck() } label: {
-                        Label("Test microphone",systemImage:"mic")
+                        Label("Проверить микрофон",systemImage:"mic")
                     }
                     Button { destination = .usage } label: {
-                        Label("Usage & history",systemImage:"chart.bar")
+                        Label("Лимиты и история",systemImage:"chart.bar")
                     }
                 }
                 Section {
-                    Toggle("Open apps directly",isOn:Binding(get:{ !launchDisabled },set:{ launchDisabled = !$0 }))
-                    if !launchDisabled { Toggle("Use my alarm shortcut",isOn:$alarmRoutine) }
+                    Toggle("Открывать приложения напрямую",isOn:Binding(get:{ !launchDisabled },set:{ launchDisabled = !$0 }))
+                    if !launchDisabled { Toggle("Использовать мою команду будильника",isOn:$alarmRoutine) }
                 } footer: {
                     if alarmRoutine && !launchDisabled {
-                        Text("Say “Run my alarm shortcut” to run your saved Skydive Alarms shortcut once per session. Only enable this if you trust its actions.")
+                        Text("Скажите «Запусти мою команду будильника», чтобы один раз за сеанс выполнить сохранённую команду Skydive Alarms. Включайте только если доверяете её действиям.")
                     } else if !launchDisabled {
-                        Text("Clock, Spotify and Maps can open without Search. The optional alarm routine requires a trusted shortcut named Skydive Alarms.")
+                        Text("Часы, Spotify и Карты можно открывать без поиска. Для будильника нужна доверенная команда Skydive Alarms.")
                     }
                 }
                 ReplyPreferences()
                 Section {
                     Button { checkingPhone = true } label: {
                         HStack {
-                            Label("Test phone control",systemImage:"checkmark.circle")
+                            Label("Проверить управление",systemImage:"checkmark.circle")
                             Spacer()
                             if checkingPhone { ProgressView() }
                         }
@@ -414,18 +414,18 @@ private struct SkydiveSettings: View {
                         Label(screenCheck,systemImage:"iphone").font(.subheadline)
                     }
                 } footer: {
-                    Text("Tests screen capture on this iPhone using the local VPN. No ChatGPT session starts.")
+                    Text("Локальная проверка экрана через VPN. Сеанс ChatGPT не запускается.")
                 }
                 if account.signedIn {
                     if consent {
                         Section {
-                            Button("Ask before sharing next time") { consent = false }
+                            Button("Спрашивать перед передачей в следующий раз") { consent = false }
                         } footer: {
-                            Text("Start session shares your screen and microphone with OpenAI until you pause or stop.")
+                            Text("При запуске экран и микрофон передаются OpenAI до приостановки или остановки.")
                         }
                     }
                     Section {
-                        Button("Sign out",role:.destructive) { confirmSignOut = true }
+                        Button("Выйти",role:.destructive) { confirmSignOut = true }
                     }
                 }
                 Section {
@@ -433,29 +433,29 @@ private struct SkydiveSettings: View {
                     let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "—"
                     LabeledContent("Skydive",value:"\(version) (build \(build))")
                 } footer: {
-                    Text("An unofficial client for personal use.")
+                    Text("Неофициальный клиент для личного использования.")
                 }
             }
             .disabled(checkingPhone)
             .interactiveDismissDisabled(checkingPhone)
             .task(id:checkingPhone) { if checkingPhone { await runPhoneCheck() } }
-            .navigationTitle("Settings")
-            .toolbar { Button("Done") { dismiss() }.disabled(checkingPhone) }
+            .navigationTitle("Настройки")
+            .toolbar { Button("Готово") { dismiss() }.disabled(checkingPhone) }
             .sheet(item:$destination) { item in
                 switch item {
                 case .phone: NavigationStack { PhoneSetup(model:model) }
                 case .usage: RunDetails(diagnostics:diagnostics,account:account)
                 }
             }
-            .confirmationDialog("Sign out of Skydive?",isPresented:$confirmSignOut,titleVisibility:.visible) {
-                Button("Sign out",role:.destructive) {
+            .confirmationDialog("Выйти из Skydive?",isPresented:$confirmSignOut,titleVisibility:.visible) {
+                Button("Выйти",role:.destructive) {
                     do { try account.logout(); consent = false; dismiss() }
                     catch { logoutError = true }
                 }
             }
-            .alert("Couldn’t sign out",isPresented:$logoutError) {
+            .alert("Не удалось выйти",isPresented:$logoutError) {
                 Button("OK",role:.cancel) {}
-            } message: { Text("Unlock your iPhone and try again.") }
+            } message: { Text("Разблокируйте iPhone и повторите попытку.") }
         }
         .multilineTextAlignment(.leading)
     }
@@ -472,8 +472,8 @@ private struct RunDetails: View {
     @State private var confirmDelete = false
 
     private func label(_ index: Int) -> String {
-        let stamp = history[index].startedAt?.formatted(date:.abbreviated,time:.standard) ?? "Earlier run"
-        return index == 0 ? "Latest · " + stamp : stamp
+        let stamp = history[index].startedAt?.formatted(date:.abbreviated,time:.standard) ?? "Предыдущий сеанс"
+        return index == 0 ? "Последний · " + stamp : stamp
     }
     @Environment(\.dismiss) private var dismiss
     @State private var failed = false
@@ -482,140 +482,140 @@ private struct RunDetails: View {
         NavigationStack {
             List {
                 if account.signedIn {
-                    Section("Account usage") {
+                    Section("Лимиты аккаунта") {
                         if let usage {
                             ForEach(usage.windows.indices,id:\.self) { i in
                                 let window = usage.windows[i]
                                 VStack(alignment:.leading,spacing:5) {
                                     LabeledContent(window.label,value:window.remaining + " left")
                                     ProgressView(value:100-window.used_percent,total:100)
-                                    Text("Resets " + Date(timeIntervalSince1970:Double(window.reset_at)).formatted(date:.abbreviated,time:.shortened))
+                                    Text("Сброс: " + Date(timeIntervalSince1970:Double(window.reset_at)).formatted(date:.abbreviated,time:.shortened))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         } else if loading { ProgressView() }
-                        else { Text("Account limits unavailable. Pull down to retry.") }
+                        else { Text("Лимиты аккаунта недоступны. Потяните вниз для обновления.") }
                     }
                 }
                 if history.indices.contains(selected) {
                     let run = history[selected]
-                    Section("Session history") {
+                    Section("История сеансов") {
                         Picker("Run",selection:$selected) {
                             ForEach(history.indices,id:\.self) { i in Text(label(i)).tag(i) }
                         }.pickerStyle(.navigationLink)
-                        if let build = run.build { LabeledContent("Build",value:build) }
-                        LabeledContent("Actions delivered",value:String(run.accepted))
-                        LabeledContent("Commands declined",value:String(run.declined))
+                        if let build = run.build { LabeledContent("Сборка",value:build) }
+                        LabeledContent("Выполненные действия",value:String(run.accepted))
+                        LabeledContent("Отклонённые команды",value:String(run.declined))
                         let helps = run.actions.filter { $0.notice == .help }
                         if let last = helps.last {
                             let resumed = run.actions.contains { $0.atMs > last.atMs && $0.result == .accepted }
-                            LabeledContent("Help shown",value:String(helps.count))
-                            LabeledContent("Input after last Help",value:resumed ? "Yes" : "None")
+                            LabeledContent("Показана помощь",value:String(helps.count))
+                            LabeledContent("Ввод после последней помощи",value:resumed ? "Yes" : "Нет")
                         }
                         if let last = run.performance?.lastInputMs {
-                            LabeledContent("Time after last input",value:String(format:"%.1f s",Double(max(0,run.durationMs-last))/1000))
+                            LabeledContent("Время после последнего ввода",value:String(format:"%.1f s",Double(max(0,run.durationMs-last))/1000))
                         }
                         if let timeouts = run.performance?.navigationTimeouts {
-                            LabeledContent("Screen update timeouts",value:String(timeouts))
+                            LabeledContent("Тайм-ауты обновления экрана",value:String(timeouts))
                         }
                     }
 
                     Section {
-                        LabeledContent("Time sharing",value:"\(run.sharingMs/1000) s")
+                        LabeledContent("Время передачи",value:"\(run.sharingMs/1000) s")
                         if let changes = run.usageChange, !changes.isEmpty {
                             ForEach(changes.indices,id:\.self) { i in
                                 let change = changes[i]
-                                let label = change.seconds == 604800 ? "Weekly" : "\(change.seconds/3600) hour"
-                                LabeledContent(label,value:change.points == 0 ? "No visible change" : String(format:"%.2f%% used",change.points))
+                                let label = change.seconds == 604800 ? "Недельный" : "\(change.seconds/3600) hour"
+                                LabeledContent(label,value:change.points == 0 ? "Изменений не видно" : String(format:"%.2f%% used",change.points))
                             }
-                        } else if measuring && selected == 0 { Text("Checking account change…").foregroundStyle(.secondary) }
-                        else { Text("No comparable usage readings yet.").foregroundStyle(.secondary) }
-                    } header: { Text("Estimated usage") }
-                    footer: { Text("Based on account changes during the run. Other sessions, rounding and delayed updates can affect this estimate.") }
+                        } else if measuring && selected == 0 { Text("Проверка расхода лимита…").foregroundStyle(.secondary) }
+                        else { Text("Пока нет сопоставимых данных об использовании.").foregroundStyle(.secondary) }
+                    } header: { Text("Оценка расхода") }
+                    footer: { Text("Расчёт по изменениям аккаунта в ходе сеанса. Другие сеансы, округление и задержки обновления могут влиять на оценку.") }
 
                     if let perf = run.performance {
                         Section {
                             if let span = perf.inputSpanMs {
-                                LabeledContent("First to last input",value:String(format:"%.2f s",Double(span)/1000))
+                                LabeledContent("От первого до последнего ввода",value:String(format:"%.2f s",Double(span)/1000))
                             }
                             if let frames = perf.navigationFrames, frames > 0 {
-                                LabeledContent("Screen update after navigation",value:"\((perf.navigationDelayMs ?? 0)/frames) ms avg")
+                                LabeledContent("Обновление экрана после перехода",value:"\((perf.navigationDelayMs ?? 0)/frames) ms avg")
                             }
                             if let packets = perf.audioPackets {
-                                LabeledContent("Audio packets sent",value:String(packets))
-                                LabeledContent("Video packets sent",value:String(perf.videoPackets ?? 0))
+                                LabeledContent("Отправлено аудиопакетов",value:String(packets))
+                                LabeledContent("Отправлено видеопакетов",value:String(perf.videoPackets ?? 0))
                                 if let signal = perf.signalDetected {
-                                    LabeledContent("WebRTC signal",value:signal ? "Detected" : "Silent")
+                                    LabeledContent("Сигнал WebRTC",value:signal ? "Обнаружен" : "Тишина")
                                 }
                                 if let signal = perf.microphoneSignal {
-                                    LabeledContent("Microphone signal",value:signal ? "Detected" : "Silent")
+                                    LabeledContent("Сигнал микрофона",value:signal ? "Обнаружен" : "Тишина")
                                 }
                                 if let count = perf.audioRestarts {
-                                    LabeledContent("Microphone retries",value:String(count))
+                                    LabeledContent("Повторные попытки микрофона",value:String(count))
                                 }
                             }
                             if let taps = perf.tapFrames, taps > 0 {
-                                LabeledContent("Screen update after tap",value:"\((perf.tapDelayMs ?? 0)/taps) ms avg")
+                                LabeledContent("Обновление экрана после касания",value:"\((perf.tapDelayMs ?? 0)/taps) ms avg")
                             }
                             if let moving = perf.movingFrames {
-                                LabeledContent("Moving frames held back",value:String(moving))
+                                LabeledContent("Пропущенные движущиеся кадры",value:String(moving))
                             }
                             if let hits = perf.settleLimitHits {
-                                LabeledContent("Scroll waits reaching 2 seconds",value:String(hits))
+                                LabeledContent("Ожидания прокрутки до 2 секунд",value:String(hits))
                             }
-                            LabeledContent("Stale commands blocked",value:String(run.actions.filter { $0.result == .oldView }.count))
-                            LabeledContent("Command batches",value:String(perf.batches))
-                            LabeledContent("Waiting for frames",value:"\(perf.frameWaitMs) ms")
-                            LabeledContent("Wait commands",value:String(format:"%.2f s",Double(perf.sleepMs)/1000))
-                            LabeledContent("Average frame processing",value:"\(perf.renderMs/max(1,perf.rendered)) ms")
-                            LabeledContent("Duplicate frames skipped",value:String(perf.skipped))
-                        } header: { Text("Performance") }
-                        footer: { Text("Frame processing includes resizing and duplicate checks. Input timing excludes startup and the final voice reply.") }
+                            LabeledContent("Заблокированные устаревшие команды",value:String(run.actions.filter { $0.result == .oldView }.count))
+                            LabeledContent("Пакеты команд",value:String(perf.batches))
+                            LabeledContent("Ожидание кадров",value:"\(perf.frameWaitMs) ms")
+                            LabeledContent("Команды ожидания",value:String(format:"%.2f s",Double(perf.sleepMs)/1000))
+                            LabeledContent("Среднее время обработки кадра",value:"\(perf.renderMs/max(1,perf.rendered)) ms")
+                            LabeledContent("Пропущенные повторные кадры",value:String(perf.skipped))
+                        } header: { Text("Производительность") }
+                        footer: { Text("Обработка кадров включает изменение размера и проверку повторов. Время ввода не учитывает запуск и финальный голосовой ответ.") }
                     }
-                    Section("Session") {
-                        LabeledContent("End reason",value:run.end?.rawValue ?? "Incomplete report")
+                    Section("Сеанс") {
+                        LabeledContent("Причина завершения",value:run.end?.rawValue ?? "Неполный отчёт")
                         if let code = run.serviceCode {
-                            LabeledContent("Service error",value:code)
+                            LabeledContent("Ошибка сервиса",value:code)
                             if let matched = run.errorReferencesLastReply {
-                                LabeledContent("Error references last reply",value:matched ? "Yes" : "No")
+                                LabeledContent("Ошибка ссылается на последний ответ",value:matched ? "Yes" : "No")
                             }
                             if let ms = run.errorAfterReplyMs {
-                                LabeledContent(ms < 0 ? "Error before reply" : "Error after reply",value:"\(abs(ms)) ms")
+                                LabeledContent(ms < 0 ? "Ошибка до ответа" : "Ошибка после ответа",value:"\(abs(ms)) ms")
                             }
-                            if let ms = run.errorQueueMs { LabeledContent("Error queued",value:"\(ms) ms") }
+                            if let ms = run.errorQueueMs { LabeledContent("Ошибка в очереди",value:"\(ms) ms") }
                         }
-                        LabeledContent("Duration",value:"\(run.durationMs/1000) s")
-                        if let ms = run.phoneSetupMs { LabeledContent("Phone setup",value:"\(ms) ms") }
-                        if let ms = run.firstSoundMs { LabeledContent("Start to first sound",value:"\(ms) ms") }
-                        if let ms = run.connectionMs { LabeledContent("Live connection",value:"\(ms) ms") }
-                        LabeledContent("Audio interruptions",value:String(run.interruptions))
-                        LabeledContent("Screen frames per second",value:String(format:"%.1f",run.fps))
-                        LabeledContent("Average frame age",value:"\(run.meanFrameAgeMs) ms")
-                        LabeledContent("Control stalls",value:String(run.stalls))
+                        LabeledContent("Длительность",value:"\(run.durationMs/1000) s")
+                        if let ms = run.phoneSetupMs { LabeledContent("Настройка телефона",value:"\(ms) ms") }
+                        if let ms = run.firstSoundMs { LabeledContent("От запуска до первого звука",value:"\(ms) ms") }
+                        if let ms = run.connectionMs { LabeledContent("Живое подключение",value:"\(ms) ms") }
+                        LabeledContent("Прерывания звука",value:String(run.interruptions))
+                        LabeledContent("Кадров экрана в секунду",value:String(format:"%.1f",run.fps))
+                        LabeledContent("Средний возраст кадра",value:"\(run.meanFrameAgeMs) ms")
+                        LabeledContent("Задержки управления",value:String(run.stalls))
                     }
-                    Section("Timeline · newest first") {
-                        if run.omitted > 0 { Text("\(run.omitted) earlier events omitted") }
+                    Section("Хронология · новые сверху") {
+                        if run.omitted > 0 { Text("Пропущено ранних событий: \(run.omitted)") }
                         ForEach(run.actions.indices.reversed(),id:\.self) { i in
                             let action = run.actions[i]
                             RunEventRow(action:action)
                         }
                     }
                     Section {
-                        Button("Delete history",role:.destructive) { confirmDelete = true }
-                            .confirmationDialog("Delete all local session reports?",isPresented:$confirmDelete,titleVisibility:.visible) {
-                                Button("Delete all reports",role:.destructive) {
+                        Button("Удалить историю",role:.destructive) { confirmDelete = true }
+                            .confirmationDialog("Удалить все локальные отчёты о сеансах?",isPresented:$confirmDelete,titleVisibility:.visible) {
+                                Button("Удалить все отчёты",role:.destructive) {
                                     do { try diagnostics.delete(); dismiss() } catch { failed = true }
                                 }
                             }
-                        if failed { Text("Couldn’t delete the report.") }
+                        if failed { Text("Не удалось удалить отчёт.") }
                     } footer: {
-                        Text("The last 20 runs stay on this iPhone. Reports contain timing and action categories, never screenshots, audio, typed text or replies.")
+                        Text("20 последних сеансов сохраняются на iPhone. В отчётах есть время и категории действий, но нет снимков экрана, аудио, текста ввода или ответов.")
                     }
                 } else {
-                    Text("No report yet. Your next live session will save a report here.")
+                    Text("Отчётов пока нет. После следующего сеанса здесь появится отчёт.")
                 }
             }
-            .navigationTitle("Usage & history")
+            .navigationTitle("Лимиты и история")
             .task {
                 history = diagnostics.history()
                 usage = await account.usage()
@@ -625,7 +625,7 @@ private struct RunDetails: View {
                 measuring = false
             }
             .refreshable { usage = await account.usage() }
-            .toolbar { Button("Done") { dismiss() } }
+            .toolbar { Button("Готово") { dismiss() } }
         }
     }
 }
@@ -645,11 +645,11 @@ private struct RunEventRow: View {
                 Text("\(action.result.rawValue) · \(action.durationMs) ms")
                 if let link = action.link { Text(link.label) }
                 if let pickup = action.pickupMs, let service = action.serviceMs {
-                    Text("Pickup \(pickup) ms · App service \(service) ms")
+                    Text("Получение \(pickup) мс · Сервис \(service) мс")
                 }
-                if let ms = action.screenMs { Text("Screen updated in \(ms) ms") }
-                if action.timedOut == true { Text("Screen update timed out").foregroundStyle(.orange) }
-                if let delay = action.queueMs, delay > 0 { Text("Queued for \(delay) ms") }
+                if let ms = action.screenMs { Text("Экран обновлён за \(ms) мс") }
+                if action.timedOut == true { Text("Время ожидания обновления экрана истекло").foregroundStyle(.orange) }
+                if let delay = action.queueMs, delay > 0 { Text("В очереди \(delay) мс") }
             }
         }.font(.caption).foregroundStyle(.secondary)
     }

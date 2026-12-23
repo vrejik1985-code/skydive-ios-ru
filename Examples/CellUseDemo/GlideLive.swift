@@ -223,7 +223,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         guard paused else { return }
         if needsUnmute {
             do { try AVAudioApplication.shared.setInputMuted(false) }
-            catch { message = "Couldn’t unmute Skydive."; return }
+            catch { message = "Не удалось включить микрофон Skydive."; return }
         }
         resume(model)
     }
@@ -270,7 +270,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         audioMonitor?.cancel()
         audioReady = false
         quietInput = false
-        message = "Starting the microphone…"
+        message = "Запуск микрофона…"
         guard let pc = peer else { return }
         audioMonitor = Task {
             var health = AudioHealth(now:ProcessInfo.processInfo.systemUptime)
@@ -292,7 +292,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                     pause()
                     issue = .muted
                     needsUnmute = true
-                    message = "Skydive’s microphone is muted."
+                    message = "Микрофон Skydive выключен."
                     return
                 }
                 diagnostics.media(audio:counters.audioPackets,video:counters.videoPackets,
@@ -308,13 +308,13 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                         audioReady = true
                         if note == nil { activity.update(.sharing) }
                         quietInput = false
-                        message = "What would you like to do?"
+                        message = "Что хотите сделать?"
                     }
                 case .quiet:
                     if !quietInput {
                         audioReady = false
                         quietInput = true
-                        message = "Try Voice Memos with Skydive closed. If that’s silent too, restart your iPhone."
+                        message = "Закройте Skydive и проверьте диктофон. Если звука нет, перезапустите iPhone."
                     }
                 case .noVideo:
                     stop("Your screen wasn’t sending. Start a new session to retry.", .connectionFailed)
@@ -323,7 +323,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                     audioReady = false
                     quietInput = false
                     diagnostics.restartedAudio()
-                    message = "Reconnecting the microphone…"
+                    message = "Переподключение микрофона…"
                     microphone?.isEnabled = false
                     capture?.stopCapture()
                     do {
@@ -373,7 +373,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         clearNotes()
         issue = nil
         activity.update(.paused)
-        message = "Your screen and microphone are off."
+        message = "Передача экрана и микрофона остановлена."
     }
 
     func background(_ value: Bool) {
@@ -444,9 +444,9 @@ private final class Events: NSObject, RTCDataChannelDelegate {
     func start(_ model: ProbeModel, _ account: GlideAccount, meter: Task<AccountUsage?,Never>, tappedAt: Double) {
         guard !active, model.canArmControlDemo, let session = model.session,
               let frame = model.latestFrame, frame.image.height > frame.image.width else {
-            message = "Connect your iPhone in portrait first."; return
+            message = "Сначала подключите iPhone в вертикальном положении."; return
         }
-        active = true; message = "Connecting…"; device = session
+        active = true; message = "Подключение…"; device = session
         frameModel = model
         origin = ProcessInfo.processInfo.systemUptime
         failedInputs = 0; frameTime = .distantPast; lastAction = .distantPast

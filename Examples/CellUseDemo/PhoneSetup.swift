@@ -30,26 +30,26 @@ struct PhoneSetup: View {
     private var busy: Bool { [.starting,.pairing,.finding].contains(stage) }
     private var title: String {
         switch stage {
-        case .welcome: returning ? "Reconnect your iPhone" : "Give Skydive control"
-        case .starting: "Setting up Skydive"
-        case .pair: "Pair this iPhone"
-        case .pairing: model.pairingCode != nil ? "Your pairing code" : "Preparing your code"
-        case .choose: "Which iPhone is this?"
-        case .finding: "Checking your iPhone"
-        case .ready: "You’re all set"
-        case .failed: "Let’s try again"
+        case .welcome: returning ? "Переподключите iPhone" : "Разрешите Skydive управление"
+        case .starting: "Настраиваем Skydive"
+        case .pair: "Сопряжение с iPhone"
+        case .pairing: model.pairingCode != nil ? "Ваш код сопряжения" : "Подготовка кода"
+        case .choose: "Какой у вас iPhone?"
+        case .finding: "Проверяем ваш iPhone"
+        case .ready: "Всё готово"
+        case .failed: "Попробуем снова"
         }
     }
     private var detail: String {
         switch stage {
-        case .welcome: return returning ? "Skydive will use your saved pairing. Keep your iPhone unlocked and Wi-Fi on." : "Skydive needs a local connection to see your screen and tap for you. You choose when to share with OpenAI."
-        case .starting: return "Allow the requests from iOS. You may need to enter your iPhone passcode."
-        case .pair: return "You’ll make a quick visit to Settings. Read the steps first so you know where to go."
+        case .welcome: return returning ? "Skydive использует сохранённое сопряжение. Оставьте iPhone разблокированным и Wi-Fi включённым." : "Skydive нужен локальный доступ к экрану и касаниям. Вы сами решаете, когда передавать экран в OpenAI."
+        case .starting: return "Разрешите запросы iOS. Возможно, потребуется код-пароль iPhone."
+        case .pair: return "Нужно ненадолго открыть настройки. Сначала прочтите шаги."
         case .pairing:
-            return model.pairingCode == nil ? "Stay here until your six-digit code appears." : "Remember these digits before you switch to Settings. Only enter them on this iPhone."
-        case .choose: return "Choose only the iPhone you’re holding."
-        case .finding: return "Keep Wi-Fi on and hold your phone upright. Skydive is checking the screen and touch controls."
-        case .ready: return "Your iPhone is connected. Screen sharing with OpenAI starts only when you start a live session."
+            return model.pairingCode == nil ? "Оставайтесь здесь, пока не появится шестизначный код." : "Запомните цифры перед переходом в настройки. Вводите их только на этом iPhone."
+        case .choose: return "Выберите только iPhone, который держите в руках."
+        case .finding: return "Не выключайте Wi-Fi и держите телефон вертикально. Skydive проверяет экран и касания."
+        case .ready: return "Ваш iPhone подключён. Экран начнёт передаваться OpenAI только после запуска сеанса."
         case .failed: return issue
         }
     }
@@ -71,7 +71,7 @@ struct PhoneSetup: View {
                         ForEach(1...3,id:\.self) { i in
                             Capsule().fill(i <= stage.progress ? Color.blue : Color.blue.opacity(0.14)).frame(height:5)
                         }
-                    }.frame(width:116).accessibilityLabel("Step \(stage.progress) of 3")
+                    }.frame(width:116).accessibilityLabel("Шаг \(stage.progress) из 3")
                 }
                 Image(systemName:symbol).font(.system(size:36,weight:.medium))
                     .foregroundStyle(.white).frame(width:86,height:86)
@@ -92,10 +92,10 @@ struct PhoneSetup: View {
                     .padding(.horizontal,24).padding(.vertical,12)
             }
         }
-        .navigationTitle("Phone setup").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Настройка телефона").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.cancellationAction) {
-                Button(busy || stage == .choose ? "Cancel" : "Close") {
+                Button(busy || stage == .choose ? "Отмена" : "Закрыть") {
                     if busy || stage == .choose { disconnect() }
                     dismiss()
                 }
@@ -104,15 +104,15 @@ struct PhoneSetup: View {
                 ToolbarItem(placement:.primaryAction) {
                     Menu {
                         if model.hasSession || model.agentRun != nil {
-                            Button("Other controls",systemImage:"slider.horizontal.3") { tools = true }
+                            Button("Другие инструменты",systemImage:"slider.horizontal.3") { tools = true }
                         }
                         if model.hasSession || model.localConnection.status == .connected {
-                            Button("Disconnect",systemImage:"power",role:.destructive) { disconnect() }
+                            Button("Отключить",systemImage:"power",role:.destructive) { disconnect() }
                         }
                         if !model.devices.isEmpty {
-                            Button("Pair again",systemImage:"arrow.clockwise") { begin(forcePair:true) }
+                            Button("Повторить сопряжение",systemImage:"arrow.clockwise") { begin(forcePair:true) }
                         }
-                    } label: { Image(systemName:"ellipsis.circle") }.accessibilityLabel("More options")
+                    } label: { Image(systemName:"ellipsis.circle") }.accessibilityLabel("Дополнительно")
                 }
             }
         }
@@ -133,8 +133,8 @@ struct PhoneSetup: View {
         .sheet(isPresented:$tools,onDismiss:{ stage = model.phoneReady ? .ready : .welcome }) {
             NavigationStack {
                 ScrollView { GlidePanel(model:model).padding() }
-                    .navigationTitle("Other controls").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { Button("Done") { tools = false } }
+                    .navigationTitle("Другие инструменты").navigationBarTitleDisplayMode(.inline)
+                    .toolbar { Button("Готово") { tools = false } }
             }
         }
     }
@@ -143,8 +143,8 @@ struct PhoneSetup: View {
         switch stage {
         case .welcome, .starting:
             VStack(spacing:18) {
-                item("network","Local network","Tap Allow so Skydive can find this iPhone.")
-                item("shield","VPN configuration","Tap Allow to connect Skydive to this phone. This can replace another active VPN. Your regular internet traffic stays outside Skydive.")
+                item("network","Локальная сеть","Нажмите «Разрешить», чтобы Skydive нашёл этот iPhone.")
+                item("shield","Конфигурация VPN","Нажмите «Разрешить» для подключения Skydive к телефону. Другой активный VPN может отключиться. Обычный интернет-трафик не передаётся через Skydive.")
             }.card()
         case .pair, .pairing:
             if let code = model.pairingCode, stage == .pairing {
@@ -153,12 +153,12 @@ struct PhoneSetup: View {
                     .foregroundStyle(.blue).privacySensitive().card()
             }
             VStack(spacing:18) {
-                item("1.circle.fill","Open Settings","Go to Privacy & Security → Developer Mode.")
-                item("2.circle.fill","Tap Pair with Skydive","If asked, enter your iPhone passcode first.")
-                item("3.circle.fill","Enter Skydive’s six digits","Return to Skydive after pairing. If you forget the code, switch back here to read it again.")
+                item("1.circle.fill","Откройте настройки","Перейдите в «Конфиденциальность и безопасность» → «Режим разработчика».")
+                item("2.circle.fill","Нажмите «Сопряжение со Skydive»","При запросе сначала введите код-пароль iPhone.")
+                item("3.circle.fill","Введите шестизначный код Skydive","После сопряжения вернитесь в Skydive. Если забыли код, вернитесь сюда и посмотрите его.")
             }.card()
             if stage == .pairing && model.pairingCode != nil {
-                Button("Restart pairing") {
+                Button("Начать сопряжение заново") {
                     work?.cancel()
                     stage = .starting
                     work = Task {
@@ -174,8 +174,8 @@ struct PhoneSetup: View {
             }
         case .ready:
             VStack(spacing:16) {
-                item("checkmark.circle.fill","Screen connected","Skydive can see this iPhone locally.")
-                item("hand.tap.fill","Touch controls ready","Return to Skydive during a live session to stop it.")
+                item("checkmark.circle.fill","Экран подключён","Skydive видит экран этого iPhone локально.")
+                item("hand.tap.fill","Управление касаниями готово","Вернитесь в Skydive во время сеанса, чтобы остановить его.")
             }.card()
         default: EmptyView()
         }
@@ -193,12 +193,12 @@ struct PhoneSetup: View {
 
     @ViewBuilder private var buttons: some View {
         switch stage {
-        case .welcome: primary(returning ? "Reconnect" : "Continue") { begin() }
-        case .pair: primary("Start pairing") { pair() }
-        case .ready: primary("Done") { dismiss() }
+        case .welcome: primary(returning ? "Переподключить" : "Продолжить") { begin() }
+        case .pair: primary("Начать сопряжение") { pair() }
+        case .ready: primary("Готово") { dismiss() }
         case .failed:
-            if openSettings { Button("Open Skydive settings") { UIApplication.shared.open(URL(string:UIApplication.openSettingsURLString)!) } }
-            primary(retryPair ? "Pair again" : "Try again") { begin(forcePair:retryPair) }
+            if openSettings { Button("Открыть настройки Skydive") { UIApplication.shared.open(URL(string:UIApplication.openSettingsURLString)!) } }
+            primary(retryPair ? "Повторить сопряжение" : "Повторить") { begin(forcePair:retryPair) }
         default: EmptyView()
         }
     }
@@ -226,13 +226,13 @@ struct PhoneSetup: View {
             guard !Task.isCancelled else { return }
             do { try await model.localConnection.connect(displayName:"Skydive") }
             catch {
-                if !Task.isCancelled { fail("Allow Skydive to add a VPN configuration. If another VPN is active, pause it first.") }
+                if !Task.isCancelled { fail("Разрешите Skydive добавить конфигурацию VPN. Если другой VPN активен, сначала приостановите его.") }
                 return
             }
             guard !Task.isCancelled else { return }
             await model.prepare()
             guard !Task.isCancelled else { return }
-            guard model.initialized else { fail("Turn on Wi-Fi and allow Local Network in Skydive’s settings.",settings:true); return }
+            guard model.initialized else { fail("Включите Wi-Fi и разрешите локальную сеть в настройках Skydive.",settings:true); return }
             model.startDiscovery()
             if forcePair || model.devices.isEmpty { stage = .pair }
             else if model.devices.count == 1 { await find(model.devices[0]) }
@@ -242,7 +242,7 @@ struct PhoneSetup: View {
 
     private func pair() {
         stage = .pairing
-        guard model.canStart else { fail("Please wait a moment and try again.",pair:true); return }
+        guard model.canStart else { fail("Подождите немного и повторите попытку.",pair:true); return }
         model.startPairing()
         work = Task {
             let start = Date()
@@ -251,14 +251,14 @@ struct PhoneSetup: View {
                 if Date().timeIntervalSince(start) > limit && !model.pairedNow {
                     await model.stop()
                     guard !Task.isCancelled else { return }
-                    fail("Pairing timed out. Turn on Wi-Fi and start again for a fresh code.",pair:true)
+                    fail("Время сопряжения истекло. Включите Wi-Fi и начните заново для получения нового кода.",pair:true)
                     return
                 }
                 do { try await Task.sleep(for:.milliseconds(250)) } catch { return }
             }
             guard !Task.isCancelled else { return }
             guard model.pairedNow, let selected = model.justPairedDevice else {
-                explain("Pairing didn’t finish. Start again, select Skydive in Developer Mode and enter the new code promptly.",pair:true)
+                explain("Сопряжение не завершилось. Начните заново, выберите Skydive в режиме разработчика и сразу введите новый код.",pair:true)
                 return
             }
             await find(selected)
@@ -280,7 +280,7 @@ struct PhoneSetup: View {
         }
         if model.hasSession || model.connecting { await model.stop() }
         guard !Task.isCancelled else { return }
-        explain("Skydive couldn’t reach this iPhone. Keep Wi-Fi on, unlock your phone and check Local Network in Skydive’s settings.",settings:true)
+        explain("Не удалось подключить iPhone. Оставьте Wi-Fi включённым, разблокируйте телефон и проверьте разрешение локальной сети.",settings:true)
     }
 
     private func fail(_ text:String,settings:Bool = false,pair:Bool = false) {
@@ -289,15 +289,15 @@ struct PhoneSetup: View {
 
     private func explain(_ fallback:String,settings:Bool = false,pair:Bool = false) {
         switch model.lastFailure {
-        case .localNetworkDenied: fail("Turn on Local Network for Skydive, then come back and try again.",settings:true)
-        case .developerModeDisabled: fail("Open Settings → Privacy & Security → Developer Mode. Turn it on and follow the restart instructions.")
-        case .deviceLocked: fail("Unlock this iPhone and try again.")
-        case .deviceBusy: fail("End any other phone control session, then try again.")
+        case .localNetworkDenied: fail("Разрешите Skydive доступ к локальной сети, затем вернитесь и повторите попытку.",settings:true)
+        case .developerModeDisabled: fail("Откройте «Настройки» → «Конфиденциальность и безопасность» → «Режим разработчика». Включите его и следуйте инструкциям перезагрузки.")
+        case .deviceLocked: fail("Разблокируйте iPhone и повторите попытку.")
+        case .deviceBusy: fail("Завершите другой сеанс управления телефоном и повторите попытку.")
         case .developerImageUnavailable,.developerImageIncompatible:
-            fail("Reconnect your iPhone to Xcode on your Mac once to prepare it for control, then try again.")
+            fail("Однократно подключите iPhone к Xcode на Mac для подготовки к управлению, затем повторите попытку.")
         case .needsPairing,.pairingTimedOut,.pairingRejected,.incorrectPairingCode,.corruptPairingRecord,.peerAuthenticationFailed:
-            fail("Start pairing again. Select Skydive in Developer Mode and enter the latest code.",pair:true)
-        case .decoderFailed,.mediaStalled: fail("Hold this iPhone upright, unlock it and try again.")
+            fail("Начните сопряжение заново. Выберите Skydive в режиме разработчика и введите последний код.",pair:true)
+        case .decoderFailed,.mediaStalled: fail("Держите iPhone вертикально, разблокируйте его и повторите попытку.")
         default: fail(fallback,settings:settings,pair:pair)
         }
     }

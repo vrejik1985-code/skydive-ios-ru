@@ -73,7 +73,7 @@ struct ReplyHistory: View {
     var body: some View {
         NavigationStack(path:$inbox.path) {
             List {
-                if inbox.storageError { Text("Couldn’t access saved replies. Unlock this iPhone and try again.") }
+                if inbox.storageError { Text("Не удалось открыть сохранённые ответы. Разблокируйте iPhone и повторите попытку.") }
                 ForEach(inbox.items) { item in
                     NavigationLink(value:item.id) {
                         VStack(alignment:.leading,spacing:6) {
@@ -84,25 +84,25 @@ struct ReplyHistory: View {
                     }
                 }.onDelete(perform:inbox.remove)
                 if !inbox.items.isEmpty {
-                    Section {} footer: { Text("The latest 30 replies stay on this iPhone until you delete them or sign out.") }
+                    Section {} footer: { Text("30 последних ответов хранятся на iPhone до их удаления или выхода из аккаунта.") }
                 }
             }
             .overlay {
                 if inbox.items.isEmpty && !inbox.storageError {
-                    ContentUnavailableView("No replies yet",systemImage:"bubble.left.and.text.bubble.right",
-                        description:Text("Ask Skydive a question during a session. Your answers will appear here."))
+                    ContentUnavailableView("Ответов пока нет",systemImage:"bubble.left.and.text.bubble.right",
+                        description:Text("Задайте Skydive вопрос во время сеанса. Ответы появятся здесь."))
                 }
             }
-            .navigationTitle("Replies")
+            .navigationTitle("Ответы")
             .toolbar {
                 if !inbox.items.isEmpty {
                     ToolbarItem(placement:.topBarLeading) {
-                        Button("Delete all",systemImage:"trash",role:.destructive) { confirmClear = true }
+                        Button("Удалить всё",systemImage:"trash",role:.destructive) { confirmClear = true }
                     }
                 }
             }
-            .confirmationDialog("Delete all replies?",isPresented:$confirmClear,titleVisibility:.visible) {
-                Button("Delete all replies",role:.destructive) { inbox.clear() }
+            .confirmationDialog("Удалить все ответы?",isPresented:$confirmClear,titleVisibility:.visible) {
+                Button("Удалить все ответы",role:.destructive) { inbox.clear() }
             }
             .navigationDestination(for:UUID.self) { id in
                 if let item = inbox.items.first(where:{ $0.id == id }) {
@@ -111,26 +111,26 @@ struct ReplyHistory: View {
                             Text(item.date,format:.dateTime.month().day().hour().minute()).font(.subheadline).foregroundStyle(.secondary)
                             Text(verbatim:item.note.text).textSelection(.enabled).privacySensitive().lineSpacing(4)
                             HStack(spacing:18) {
-                                Button("Copy",systemImage:"doc.on.doc") {
+                                Button("Копировать",systemImage:"doc.on.doc") {
                                     UIPasteboard.general.setItems([["public.utf8-plain-text":item.note.text]],options:[.localOnly:true])
                                 }
                                 ShareLink(item:item.note.text)
                             }.buttonStyle(.bordered)
                         }.frame(maxWidth:.infinity,alignment:.leading).padding(22)
-                    }.navigationTitle("Reply").navigationBarTitleDisplayMode(.inline)
+                    }.navigationTitle("Ответ").navigationBarTitleDisplayMode(.inline)
                 } else {
-                    ContentUnavailableView("Reply unavailable",systemImage:"bubble.left")
+                    ContentUnavailableView("Ответ недоступен",systemImage:"bubble.left")
                 }
             }
         }
         .safeAreaInset(edge:.bottom) {
             HStack {
                 if live.active {
-                    if live.streaming { Button("Pause sharing") { live.pause() } }
-                    Button("Stop session",role:.destructive) { live.stop() }
+                    if live.streaming { Button("Приостановить передачу") { live.pause() } }
+                    Button("Завершить сеанс",role:.destructive) { live.stop() }
                 }
                 Spacer()
-                Button("Done") { inbox.presented = false }.bold()
+                Button("Готово") { inbox.presented = false }.bold()
             }.padding().background(.bar)
         }
     }
@@ -140,9 +140,9 @@ struct ReplyPreferences: View {
     @AppStorage("replies.private") private var hide = false
     var body: some View {
         Section {
-            Toggle("Hide reply previews",isOn:$hide)
+            Toggle("Скрывать предпросмотр ответов",isOn:$hide)
         } footer: {
-            Text("Skydive requests an expanded Dynamic Island for replies. Hide previews to keep the text in Skydive. You can always read answers in your inbox.")
+            Text("Skydive показывает ответы в Dynamic Island. Скрывайте предпросмотр, чтобы текст оставался в приложении. Ответы всегда доступны здесь.")
         }
     }
 }
